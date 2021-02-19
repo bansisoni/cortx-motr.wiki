@@ -4,12 +4,10 @@ REPO_URL=http://cortx-storage.colo.seagate.com/releases/cortx/github/integration
 yum-config-manager --add-repo=$REPO_URL/cortx_iso/
 yum-config-manager --add-repo=$REPO_URL/3rd_party/
 yum-config-manager --add-repo=$REPO_URL/3rd_party/lustre/custom/tcp/
-yum-config-manager --add-repo=http://cortx-storage.colo.seagate.com/releases/cortx/uploads/centos/centos-7.8.2003/s3server_uploads/
-yum-config-manager --add-repo https://rpm.releases.hashicorp.com/RHEL/hashicorp.repo
 ```
 # Install rpm
 ```
-yum install -y consul-1.7.8 --nogpgcheck
+yum install -y consul --nogpgcheck
 yum install -y cortx-motr --nogpgcheck
 yum install -y cortx-hare --nogpgcheck
 yum install -y cortx-py-utils --nogpgcheck

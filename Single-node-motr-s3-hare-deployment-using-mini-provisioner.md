@@ -1,18 +1,20 @@
 # Exchange ssh keys
+```
 VM2_FQDN=<node 2 hostname>
 VM3_FQDN=<node 3 hostname>
 ssh-keygen -q -t rsa -N '' -f ~/.ssh/id_rsa <<<y 2>&1 >/dev/null
 ssh-copy-id -o "StrictHostKeyChecking=no" $VM2_FQDN
 ssh-copy-id -o "StrictHostKeyChecking=no" $VM3_FQDN
-
+```
 # Add repo on all node
+```
 REPO_URL=http://cortx-storage.colo.seagate.com/releases/cortx/github/integration-custom-ci/release/centos-7.8.2003/custom-build-636
 yum-config-manager --add-repo=$REPO_URL/cortx_iso/
 yum-config-manager --add-repo=$REPO_URL/3rd_party/
 yum-config-manager --add-repo=$REPO_URL/3rd_party/lustre/custom/tcp/
-
+```
 # Install RPM on all node
-
+```
 yum install -y consul --nogpgcheck
 yum install -y cortx-motr --nogpgcheck
 yum install -y cortx-hare --nogpgcheck
@@ -26,8 +28,9 @@ yum install -y cortx-s3server --nogpgcheck
 yum install -y cortx-s3iamcli --nogpgcheck
 yum install -y gcc
 yum install -y python3-devel
-
+```
 # Install py modules on all nodes
+```
 pip3 install aiohttp==3.6.1
 pip3 install elasticsearch-dsl==6.4.0
 pip3 install python-consul==1.1.0
@@ -45,10 +48,9 @@ pip3 install python-crontab==2.5.1
 pip3 install elasticsearch==6.8.1
 pip3 install paramiko==2.7.1
 pip3 install pyldap
-       
-
+```       
 # Create confstore json on primary node
-
+```
 rm -f /root/provisioner_cluster.json
 
 ######node-1
@@ -202,16 +204,19 @@ conf json:///root/provisioner_cluster.json set "cluster>srvnode-3>s3_instances=1
 
 scp /root/provisioner_cluster.json $VM2_FQDN:/root
 scp /root/provisioner_cluster.json $VM3_FQDN:/root
-
+```
 # Run mini provisioner motr on all three node
+```
 /opt/seagate/cortx/motr/bin/motr_setup post_install --config json:///root/provisioner_cluster.json
 /opt/seagate/cortx/motr/bin/motr_setup config --config json:///root/provisioner_cluster.json
 /opt/seagate/cortx/motr/bin/motr_setup init --config json:///root/provisioner_cluster.json
-
+```
 # Run mini provisioner motr test stage on all node only after init complete on all node successfully
+```
 /opt/seagate/cortx/motr/bin/motr_setup test --config json:///root/provisioner_cluster.json
-
+```
 # Run mini provisioner s3 on all three node    
+```
 systemctl start rabbitmq-server
 systemctl enable rabbitmq-server
 systemctl status rabbitmq-server
@@ -239,12 +244,14 @@ systemctl start s3backgroundconsumer
 
 echo 127.0.0.1 iam.seagate.com s3.seagate.com >> /etc/hosts
 cat /etc/hosts
-
+```
 # Run mini provisioner hare on all three node 
+```
 /opt/seagate/cortx/hare/bin/hare_setup --post_install
 /opt/seagate/cortx/hare/bin/hare_setup --config json:///root/provisioner_cluster.json --filename '/var/lib/hare/cluster.yaml'
-
+```
 # Fix metadata hardcode device name in /var/lib/hare/cluster.yaml for primary node only
+```
 conf yaml:///var/lib/hare/cluster.yaml get "nodes[0]>m0_servers[0]>io_disks>meta_data"
 conf yaml:///var/lib/hare/cluster.yaml set "nodes[0]>m0_servers[0]>io_disks>meta_data=/dev/vg_srvnode-1_md1/lv_raw_md1"
 conf yaml:///var/lib/hare/cluster.yaml get "nodes[0]>m0_servers[0]>io_disks>meta_data"
@@ -268,12 +275,15 @@ conf yaml:///var/lib/hare/cluster.yaml get "nodes[2]>m0_servers[0]>io_disks>meta
 conf yaml:///var/lib/hare/cluster.yaml get "nodes[2]>m0_servers[1]>io_disks>meta_data"
 conf yaml:///var/lib/hare/cluster.yaml set "nodes[2]>m0_servers[1]>io_disks>meta_data=/dev/vg_srvnode-1_md1/lv_raw_md1"
 conf yaml:///var/lib/hare/cluster.yaml get "nodes[2]>m0_servers[1]>io_disks>meta_data"
-
+```
 # Bootstrap cluster
+```
+# change if require: /var/lib/hare/cluster.yaml
 hctl bootstrap --mkfs /var/lib/hare/cluster.yaml
 hctl status
-
+```
 # AWS setup
+```
 s3iamcli CreateAccount -n test -e cloud@seagate.com --ldapuser sgiamadmin --ldappasswd seagate --no-ssl > s3user.txt
 cat s3user.txt
 
@@ -292,10 +302,12 @@ cat .aws/config
 cat .aws/credentials
 aws s3 mb s3://test
 aws s3 ls
-
+```
 # S3bench setup
+```
 yum install -y go
 go get github.com/igneous-systems/s3bench
 acc_id=$(cat ~/.aws/credentials | grep aws_access_key_id | cut -d= -f2)
 acc_key=$(cat ~/.aws/credentials | grep aws_secret_access_key | cut -d= -f2)
 /root/go/bin/s3bench -accessKey $acc_id -accessSecret $acc_key -bucket test -endpoint http://s3.seagate.com -numClients 10 -numSamples 10 -objectNamePrefix=s3workload -objectSize 1024 -verbose
+```

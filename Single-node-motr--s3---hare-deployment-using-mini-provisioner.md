@@ -40,6 +40,7 @@ pip3 install confluent-kafka==1.5.0
 pip3 install python-crontab==2.5.1
 pip3 install elasticsearch==6.8.1
 pip3 install paramiko==2.7.1
+pip3 install pyldap
 ```
 # Create confstore json
 ```
@@ -67,10 +68,13 @@ conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>storage>data_d
 
 #EDIT HERE
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>public_interfaces[0]=eth1"
-conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>private_interfaces[0]=eth2"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>public_interfaces[1]=eth2"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>private_interfaces[0]=eth3"
+conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>private_interfaces[1]=eth4"
 
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>interface_type=tcp"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>transport_type=lnet"
+
 
 GENERATEDKEY=`s3cipher generate_key --const_key openldap`
 echo $GENERATEDKEY
@@ -81,10 +85,10 @@ echo $ENCPW
 CLUSTERID=`conf yaml:///opt/seagate/cortx/s3/s3backgrounddelete/s3_cluster.yaml get 'cluster_config>cluster_id'|cut -d '"' -f 2`
 echo $CLUSTERID
 
-PBIP=`ip addr show eth0|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
+PBIP=`ip addr show eth1|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
 echo $PBIP
 
-PRIP=`ip addr show eth2|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
+PRIP=`ip addr show eth3|grep "inet "|awk '{print $2}'|cut -d '/' -f 1`
 echo $PRIP
 
 conf json:///root/provisioner_cluster.json set "cluster>cluster_id=$CLUSTERID"

@@ -109,7 +109,7 @@ conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>g
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>network>data>roaming_ip=127.0.0.1"
 conf json:///root/provisioner_cluster.json set "cluster>srvnode-1>s3_instances=1"
 
-#add patch here
+#add patch here, remove once https://github.com/Seagate/cortx-utils/pull/209 merge
 curl https://raw.githubusercontent.com/Seagate/cortx-utils/split_issue/py-utils/src/utils/conf_store/conf_cli.py -o /usr/lib/python3.6/site-packages/cortx/utils/conf_store/conf_cli.py
 conf json:///root/provisioner_cluster.json set "openldap>root>secret=$ENCPW"
 conf json:///root/provisioner_cluster.json set "openldap>sgiam>secret=$ENCPW"

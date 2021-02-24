@@ -1,10 +1,26 @@
-# Exchange ssh keys on primary node
+# Exchange ssh keys node 1 (primary)
 ```
 VM2_FQDN=<node 2 hostname>
 VM3_FQDN=<node 3 hostname>
 ssh-keygen -q -t rsa -N '' -f ~/.ssh/id_rsa <<<y 2>&1 >/dev/null
 ssh-copy-id -o "StrictHostKeyChecking=no" $VM2_FQDN
 ssh-copy-id -o "StrictHostKeyChecking=no" $VM3_FQDN
+```
+# Exchange ssh keys node 2 (secondary 1)
+```
+VM1_FQDN=<node 1 hostname>
+VM3_FQDN=<node 3 hostname>
+ssh-keygen -q -t rsa -N '' -f ~/.ssh/id_rsa <<<y 2>&1 >/dev/null
+ssh-copy-id -o "StrictHostKeyChecking=no" $VM1_FQDN
+ssh-copy-id -o "StrictHostKeyChecking=no" $VM3_FQDN
+```
+# Exchange ssh keys node 3 (secondary  2)
+```
+VM1_FQDN=<node 1 hostname>
+VM2_FQDN=<node 2 hostname>
+ssh-keygen -q -t rsa -N '' -f ~/.ssh/id_rsa <<<y 2>&1 >/dev/null
+ssh-copy-id -o "StrictHostKeyChecking=no" $VM1_FQDN
+ssh-copy-id -o "StrictHostKeyChecking=no" $VM2_FQDN
 ```
 # Add repo on all node
 ```
@@ -49,7 +65,7 @@ pip3 install elasticsearch==6.8.1
 pip3 install paramiko==2.7.1
 pip3 install pyldap
 ```       
-# Create confstore json on primary node
+# Create confstore json on node (primary node only)
 ```
 rm -f /root/provisioner_cluster.json
 

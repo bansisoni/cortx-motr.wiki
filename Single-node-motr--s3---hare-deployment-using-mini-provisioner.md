@@ -200,4 +200,9 @@ acc_key=$(cat ~/.aws/credentials | grep aws_secret_access_key | cut -d= -f2)
 /root/go/bin/s3bench -accessKey $acc_id -accessSecret $acc_key -bucket test -endpoint http://s3.seagate.com -numClients 10 -numSamples 10 -objectNamePrefix=s3workload -objectSize 1024 -verbose
 ```
 
+# Reference
+[https://github.com/Seagate/cortx-motr/wiki/Motr-deployment-using-motr_setup-on-singlenode-VM](https://github.com/Seagate/cortx-motr/wiki/Motr-deployment-using-motr_setup-on-singlenode-VM)<br>
+[https://github.com/Seagate/cortx-hare/wiki/Hare-provisioning](https://github.com/Seagate/cortx-hare/wiki/Hare-provisioning)<br>
+[https://github.com/Seagate/cortx-s3server/wiki/S3server-provisioning-on-single-node-VM-cluster:-Manual](https://github.com/Seagate/cortx-s3server/wiki/S3server-provisioning-on-single-node-VM-cluster:-Manual)
+
 

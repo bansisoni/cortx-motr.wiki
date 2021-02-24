@@ -1,4 +1,4 @@
-# Exchange ssh keys
+# Exchange ssh keys on primary node
 ```
 VM2_FQDN=<node 2 hostname>
 VM3_FQDN=<node 3 hostname>
